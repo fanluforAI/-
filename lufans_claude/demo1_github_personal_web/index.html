@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汤毕阳 — 阅读 · 构建 · 记录</title>
+  <style>
+    /* ===== Reset & Variables ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #fafaf9;
+      --card:      #ffffff;
+      --text:      #1c1917;
+      --text-muted:#78716c;
+      --border:    #e7e5e4;
+      --accent:    #0d9488;
+      --accent-hover: #0f766e;
+      --tag-bg:    #f0fdf9;
+      --tag-text:  #115e59;
+      --radius:    12px;
+      --max-width: 800px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:        #0c0a09;
+        --card:      #1c1917;
+        --text:      #fafaf9;
+        --text-muted:#a8a29e;
+        --border:    #292524;
+        --accent:    #2dd4bf;
+        --accent-hover: #5eead4;
+        --tag-bg:    #042f2e;
+        --tag-text:  #99f6e4;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      text-align: center;
+      padding: 60px 0 48px;
+    }
+
+    .avatar {
+      width: 96px; height: 96px; border-radius: 50%;
+      background: linear-gradient(135deg, #14b8a6, #0d9488);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 40px; color: #fff; margin-bottom: 24px; user-select: none;
+      box-shadow: 0 8px 32px rgba(13, 148, 136, 0.2);
+    }
+
+    .hero h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .hero .tagline { font-size: 16px; color: var(--text-muted); margin-bottom: 20px; }
+
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .skill-tag {
+      font-size: 13px; padding: 4px 14px; border-radius: 100px;
+      background: var(--tag-bg); color: var(--tag-text); font-weight: 500; letter-spacing: 0.01em;
+    }
+
+    /* ===== Section ===== */
+    section { margin-top: 56px; }
+    .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+    .section-head .icon { font-size: 22px; }
+    .section-head h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    .section-head .count { font-size: 13px; color: var(--text-muted); margin-left: auto; }
+
+    /* ===== Calendar ===== */
+    .calendar-nav {
+      display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 20px;
+    }
+    .calendar-nav button {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s;
+    }
+    .calendar-nav button:hover { border-color: var(--accent); color: var(--accent); }
+    .calendar-nav .month-label { font-weight: 600; font-size: 16px; min-width: 80px; text-align: center; }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .calendar-grid .day-header {
+      text-align: center; font-size: 12px; color: var(--text-muted);
+      padding: 8px 0; font-weight: 500;
+    }
+
+    .calendar-grid .day-cell {
+      aspect-ratio: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      cursor: pointer; transition: all 0.15s; font-size: 13px; font-weight: 500;
+      position: relative; user-select: none;
+    }
+    .day-cell:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .day-cell.empty { background: transparent; border: none; cursor: default; }
+    .day-cell.empty:hover { transform: none; box-shadow: none; }
+    .day-cell.today { border-color: var(--accent); border-width: 2px; }
+    .day-cell .date-num { font-size: 14px; }
+    .day-cell .dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+      margin-top: 3px;
+    }
+
+    /* Phase colors */
+    .day-cell.phase-math { border-left: 3px solid #3b82f6; }
+    .day-cell.phase-python { border-left: 3px solid #f59e0b; }
+    .day-cell.phase-ml { border-left: 3px solid #8b5cf6; }
+    .day-cell.phase-3d { border-left: 3px solid #ec4899; }
+    .day-cell.phase-paper { border-left: 3px solid #06b6d4; }
+    .day-cell.phase-capstone { border-left: 3px solid #ef4444; }
+
+    /* Legend */
+    .calendar-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 12px; color: var(--text-muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--card); border-radius: 16px; padding: 28px 30px;
+      max-width: 440px; width: 90%; max-height: 70vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2); border: 1px solid var(--border);
+    }
+    .modal h3 { font-size: 18px; margin-bottom: 6px; }
+    .modal .date-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .modal .task-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .modal .task-list li {
+      display: flex; align-items: flex-start; gap: 10px; font-size: 14px;
+      padding: 10px 12px; background: var(--tag-bg); border-radius: 8px;
+    }
+    .modal .task-list li .task-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .modal .week-label {
+      font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 8px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .modal .btn-close {
+      display: block; margin-top: 20px; width: 100%; padding: 10px;
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      font-size: 14px; cursor: pointer; font-weight: 500; transition: background 0.2s;
+    }
+    .modal .btn-close:hover { background: var(--accent-hover); }
+
+    /* ===== Reading Dashboard ===== */
+    .reading-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; text-align: center;
+    }
+    .stat-card .number { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--accent); display: block; }
+    .stat-card .label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    .book-list, .note-list, .project-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .book-item, .note-item, .project-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; transition: border-color 0.2s;
+    }
+    .book-item:hover, .note-item:hover, .project-item:hover { border-color: var(--accent); }
+    .book-item { display: flex; align-items: center; gap: 16px; }
+
+    .book-cover {
+      width: 44px; height: 60px; border-radius: 4px;
+      background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .book-cover { background: linear-gradient(135deg, #292524, #44403c); }
+    }
+    .book-info { flex: 1; min-width: 0; }
+    .book-info .title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-info .author { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .book-status { font-size: 12px; padding: 3px 10px; border-radius: 100px; font-weight: 500; flex-shrink: 0; }
+    .status-reading { background: #dbeafe; color: #1e40af; }
+    .status-done    { background: #dcfce7; color: #166534; }
+    .status-want    { background: #fef3c7; color: #92400e; }
+    @media (prefers-color-scheme: dark) {
+      .status-reading { background: #1e3a5f; color: #93c5fd; }
+      .status-done    { background: #14532d; color: #86efac; }
+      .status-want    { background: #451a03; color: #fcd34d; }
+    }
+
+    .note-item .note-title { font-weight: 600; font-size: 15px; }
+    .note-meta { font-size: 13px; color: var(--text-muted); margin-top: 4px; display: flex; gap: 12px; }
+
+    .project-item .project-name { font-weight: 600; font-size: 15px; }
+    .project-item .project-desc { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+    .project-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .project-tag { font-size: 12px; padding: 2px 10px; border-radius: 100px; background: var(--tag-bg); color: var(--tag-text); }
+
+    .contact-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+    .contact-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px;
+      border: 1px solid var(--border); border-radius: 100px;
+      text-decoration: none; color: var(--text); font-size: 14px; transition: all 0.2s;
+    }
+    .contact-link:hover { border-color: var(--accent); background: var(--tag-bg); }
+
+    footer { text-align: center; margin-top: 72px; font-size: 13px; color: var(--text-muted); }
+
+    @media (max-width: 480px) {
+      .container { padding: 32px 16px 60px; }
+      .hero { padding: 40px 0 32px; }
+      .hero h1 { font-size: 24px; }
+      .calendar-grid { gap: 3px; }
+      .day-cell { font-size: 11px; border-radius: 5px; }
+      .day-cell .date-num { font-size: 12px; }
+      .reading-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-card { padding: 14px 8px; }
+      .stat-card .number { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- ====== Hero ====== -->
+    <header class="hero">
+      <div class="avatar">汤</div>
+      <h1>汤毕阳</h1>
+      <p class="tagline">城市规划 → 人工智能 · 用计算重塑空间理解</p>
+      <div class="skills">
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">PyTorch</span>
+        <span class="skill-tag">计算机视觉</span>
+        <span class="skill-tag">三维重建</span>
+        <span class="skill-tag">点云处理</span>
+        <span class="skill-tag">Grasshopper</span>
+        <span class="skill-tag">空间分析</span>
+      </div>
+    </header>
+
+    <!-- ====== 暑假日历 ====== -->
+    <section>
+      <div class="section-head">
+        <span class="icon">📅</span>
+        <h2>暑假冲刺日历</h2>
+        <span class="count">6.13 → 8.13 · 62天</span>
+      </div>
+
+      <div class="calendar-nav">
+        <button onclick="changeMonth(-1)">◀</button>
+        <span class="month-label" id="monthLabel">2026年6月</span>
+        <button onclick="changeMonth(1)">▶</button>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div class="calendar-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> 数学</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span> Python/工程</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span> ML/DL</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#ec4899"></span> 3D视觉/点云</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#06b6d4"></span> 论文精读</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> Capstone/收尾</span>
+      </div>
+    </section>
+
+    <!-- ====== Modal ====== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+      <div class="modal" id="modal" onclick="event.stopPropagation()">
+        <h3 id="modalTitle"></h3>
+        <div class="date-sub" id="modalDate"></div>
+        <div class="week-label" id="modalWeek"></div>
+        <ul class="task-list" id="modalTasks"></ul>
+        <button class="btn-close" onclick="closeModal()">关闭</button>
+      </div>
+    </div>
+
+    <!-- ====== 阅读看板 ====== -->
+    <section>
+      <div class="section-head">
+        <span class="icon">📚</span>
+        <h2>阅读看板</h2>
+        <span class="count">2026</span>
+      </div>
+      <div class="reading-stats">
+        <div class="stat-card"><span class="number">0</span><span class="label">今年已读</span></div>
+        <div class="stat-card"><span class="number">4</span><span class="label">暑期在读</span></div>
+        <div class="stat-card"><span class="number">0</span><span class="label">累计笔记</span></div>
+      </div>
+      <div class="book-list">
+        <div class="book-item">
+          <div class="book-cover">📘</div>
+          <div class="book-info"><div class="title">Introduction to Linear Algebra</div><div class="author">Gilbert Strang</div></div>
+          <span class="book-status status-reading">在读</span>
+        </div>
+        <div class="book-item">
+          <div class="book-cover">📙</div>
+          <div class="book-info"><div class="title">概率导论</div><div class="author">Bertsekas · Tsitsiklis</div></div>
+          <span class="book-status status-reading">在读</span>
+        </div>
+        <div class="book-item">
+          <div class="book-cover">📕</div>
+          <div class="book-info"><div class="title">数字摄影测量学</div><div class="author">张祖勋</div></div>
+          <span class="book-status status-reading">在读</span>
+        </div>
+        <div class="book-item">
+          <div class="book-cover">📗</div>
+          <div class="book-info"><div class="title">动手学深度学习 (d2l.ai)</div><div class="author">Aston Zhang 等</div></div>
+          <span class="book-status status-want">即将开始</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 最近笔记 ====== -->
+    <section>
+      <div class="section-head"><span class="icon">📝</span><h2>暑假笔记</h2></div>
+      <div class="note-list">
+        <div class="note-item">
+          <div class="note-title">线性代数：SVD 分解与 PCA 推导</div>
+          <div class="note-meta"><span>📁 数学</span><span>📅 计划 Week3</span></div>
+        </div>
+        <div class="note-item">
+          <div class="note-title">PointNet 论文精读：点云无序性与对称函数</div>
+          <div class="note-meta"><span>📁 3D视觉</span><span>📅 计划 Week6</span></div>
+        </div>
+        <div class="note-item">
+          <div class="note-title">Building3D 数据集解析与加载</div>
+          <div class="note-meta"><span>📁 论文</span><span>📅 计划 Week7</span></div>
+        </div>
+        <div class="note-item">
+          <div class="note-title">摄影测量与计算机视觉的关系</div>
+          <div class="note-meta"><span>📁 摄影测量</span><span>📅 计划 Week5</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== 联系方式 ====== -->
+    <section style="text-align: center;">
+      <div class="section-head" style="justify-content: center;"><span class="icon">📬</span><h2>找到我</h2></div>
+      <div class="contact-links">
+        <a href="#" class="contact-link">🐙 GitHub</a>
+        <a href="#" class="contact-link">📧 Email</a>
+        <a href="#" class="contact-link">📋 博客</a>
+      </div>
+    </section>
+
+    <footer>© 2026 汤毕阳 · 城乡规划 → 人工智能</footer>
+  </div>
+
+  <script>
+    // ===== Daily Task Data =====
+    const DAILY_TASKS = {
+      // Week 1: 环境搭建 + 线代前半 (6/13-6/19)
+      '2026-06-13': {week:'Week 1 · 环境搭建', phase:'python', tasks:[
+        {icon:'💻', text:'安装 Python 3.10+，配置 PATH 环境变量'},
+        {icon:'🛠️', text:'安装 VS Code，配置 Python 插件、中文包'},
+        {icon:'⬛', text:'熟悉终端基础命令 (ls, cd, pwd, mkdir)'},
+        {icon:'📋', text:'注册 GitHub 账号，了解 GitHub 基本概念'}
+      ]},
+      '2026-06-14': {week:'Week 1 · 环境搭建', phase:'python', tasks:[
+        {icon:'🔧', text:'Git 安装与基础配置 (user.name, user.email)'},
+        {icon:'📂', text:'Git 本地操作: git init / add / commit'},
+        {icon:'🌿', text:'Git 分支: git branch / checkout / merge'},
+        {icon:'📖', text:'阅读 .gitignore 的作用，创建项目 .gitignore'}
+      ]},
+      '2026-06-15': {week:'Week 1 · 环境搭建', phase:'python', tasks:[
+        {icon:'🔗', text:'Git 远程: git remote add / push / pull / fetch'},
+        {icon:'🔑', text:'配置 GitHub SSH Key，免密推送'},
+        {icon:'📝', text:'创建第一个 GitHub 仓库，写 README.md'},
+        {icon:'🔄', text:'练习 fork + pull request 流程'}
+      ]},
+      '2026-06-16': {week:'Week 1 · 环境搭建', phase:'python', tasks:[
+        {icon:'📦', text:'Python 虚拟环境: venv 和 conda env 的创建与切换'},
+        {icon:'📥', text:'pip / conda 包管理: install, list, freeze, uninstall'},
+        {icon:'📓', text:'安装 Jupyter Notebook / JupyterLab'},
+        {icon:'📁', text:'规划暑期项目文件夹结构，初始化 Git 仓库'}
+      ]},
+      '2026-06-17': {week:'Week 1 · Python基础', phase:'python', tasks:[
+        {icon:'🧮', text:'NumPy: ndarray 创建 (array, zeros, ones, arange)'},
+        {icon:'🔍', text:'NumPy: 索引与切片 (整数索引、布尔索引、花式索引)'},
+        {icon:'📡', text:'理解 NumPy 广播 (broadcasting) 机制'},
+        {icon:'✏️', text:'练习: 用 NumPy 实现矩阵乘法（不用 @ 运算符）'}
+      ]},
+      '2026-06-18': {week:'Week 1 · Python基础', phase:'python', tasks:[
+        {icon:'🧮', text:'NumPy: np.linalg 线性代数模块 (inv, eig, svd)'},
+        {icon:'🎲', text:'NumPy: 随机数生成 (random, randn, seed)'},
+        {icon:'📊', text:'NumPy: 统计函数 (mean, std, sum, axis 轴操作)'},
+        {icon:'✏️', text:'练习: 用 NumPy 实现梯度下降拟合 y=wx+b'}
+      ]},
+      '2026-06-19': {week:'Week 1 · 数学', phase:'math', tasks:[
+        {icon:'📐', text:'MIT 18.06 第1讲: 矩阵乘法的几何解释'},
+        {icon:'📐', text:'MIT 18.06 第2讲: 高斯消元法 (Gaussian Elimination)'},
+        {icon:'📐', text:'MIT 18.06 第3讲: LU 分解，矩阵的逆'},
+        {icon:'✏️', text:'课后练习: 奇数题 (1.1-1.3)，巩固消元和LU分解'}
+      ]},
+
+      // Week 2: 线代 + Pandas (6/20-6/26)
+      '2026-06-20': {week:'Week 2 · 数学', phase:'math', tasks:[
+        {icon:'📐', text:'MIT 18.06 第4讲: 置换矩阵、转置、对称矩阵'},
+        {icon:'📐', text:'MIT 18.06 第5讲: 向量空间与子空间的定义'},
+        {icon:'📐', text:'MIT 18.06 第6讲: 列空间与零空间'},
+        {icon:'✏️', text:'练习: 给定矩阵，求其列空间和零空间的基'}
+      ]},
+      '2026-06-21': {week:'Week 2 · 数学', phase:'math', tasks:[
+        {icon:'📐', text:'MIT 18.06 第7讲: 线性无关、基与维数'},
+        {icon:'📐', text:'MIT 18.06 第8讲: 四个基本子空间的维度与正交性'},
+        {icon:'📐', text:'MIT 18.06 第9讲: 线性变换与矩阵表示'},
+        {icon:'✏️', text:'练习: 手算 Ax=b 解的结构 (特解+通解)'}
+      ]},
+      '2026-06-22': {week:'Week 2 · Python基础', phase:'python', tasks:[
+        {icon:'🐼', text:'Pandas: Series 和 DataFrame 的创建方式'},
+        {icon:'📂', text:'Pandas: 读取 CSV / Excel 文件 (read_csv, read_excel)'},
+        {icon:'🔍', text:'Pandas: 基本数据探查 (head, info, describe, shape)'},
+        {icon:'✏️', text:'练习: 读取 Titanic 数据集，做基本统计描述'}
+      ]},
+      '2026-06-23': {week:'Week 2 · Python基础', phase:'python', tasks:[
+        {icon:'🐼', text:'Pandas: 数据过滤 (loc, iloc, query, 布尔索引)'},
+        {icon:'📊', text:'Pandas: groupby 分组聚合 (sum, mean, count, agg)'},
+        {icon:'📋', text:'Pandas: 透视表 (pivot_table) 与交叉表'},
+        {icon:'🔧', text:'Pandas: 缺失值处理 (isna, fillna, dropna)'}
+      ]},
+      '2026-06-24': {week:'Week 2 · Python基础', phase:'python', tasks:[
+        {icon:'📈', text:'Matplotlib: 折线图 (plot) 与散点图 (scatter)'},
+        {icon:'📊', text:'Matplotlib: 柱状图 (bar) 与直方图 (hist)'},
+        {icon:'🎨', text:'Matplotlib: 子图布局 (subplot/subplots) 与样式'},
+        {icon:'🔤', text:'解决 Matplotlib 中文显示乱码问题'}
+      ]},
+      '2026-06-25': {week:'Week 2 · 数学', phase:'math', tasks:[
+        {icon:'🎲', text:'概率导论 第1章: 样本空间、概率公理、条件概率'},
+        {icon:'🌳', text:'概率导论 第2章: 全概率公式与贝叶斯定理'},
+        {icon:'✏️', text:'练习: 经典贝叶斯问题 (疾病检测/垃圾邮件)'},
+        {icon:'💻', text:'用 Python 模拟条件概率和贝叶斯推理'}
+      ]},
+      '2026-06-26': {week:'Week 2 · LeetCode', phase:'python', tasks:[
+        {icon:'💻', text:'LeetCode 1: 两数之和 (哈希表)'},
+        {icon:'💻', text:'LeetCode 242: 有效的字母异位词 (排序/哈希)'},
+        {icon:'💻', text:'LeetCode 128: 最长连续序列 (哈希+思维)'},
+        {icon:'💻', text:'LeetCode 49: 字母异位词分组'},
+        {icon:'💻', text:'LeetCode 560: 和为 K 的子数组 (前缀和+哈希)'}
+      ]},
+
+      // Week 3: 概率 + 线代后半 (6/27-7/3)
+      '2026-06-27': {week:'Week 3 · 数学', phase:'math', tasks:[
+        {icon:'🎲', text:'概率导论 第3章: 离散随机变量、PMF、常见离散分布'},
+        {icon:'📊', text:'概率导论 第4章: 连续随机变量、PDF、指数/正态分布'},
+        {icon:'✏️', text:'练习: 推导二项分布的期望和方差'},
+        {icon:'💻', text:'用 Python 绘制二项/泊松/正态分布的 PMF/PDF'}
+      ]},
+      '2026-06-28': {week:'Week 3 · 数学', phase:'math', tasks:[
+        {icon:'🎯', text:'概率导论 第5章: 极限定理、大数定律'},
+        {icon:'📐', text:'概率导论 第6章: 最大似然估计 (MLE) — ML核心'},
+        {icon:'📊', text:'概率导论 第7章: 中心极限定理 (CLT)'},
+        {icon:'💻', text:'⭐ Python 模拟大数定律 + CLT，画收敛图'}
+      ]},
+      '2026-06-29': {week:'Week 3 · 数学', phase:'math', tasks:[
+        {icon:'📐', text:'MIT 18.06 第10讲: 正交性、投影矩阵'},
+        {icon:'📐', text:'MIT 18.06 第11讲: Gram-Schmidt 正交化'},
+        {icon:'📐', text:'MIT 18.06 第12讲: 最小二乘法 (Least Squares)'},
+        {icon:'✏️', text:'练习: 用最小二乘拟合一组数据点，对比 NumPy 结果'}
+      ]},
+      '2026-06-30': {week:'Week 3 · 数学', phase:'math', tasks:[
+        {icon:'📐', text:'MIT 18.06 第13讲: 行列式的定义与性质'},
+        {icon:'📐', text:'MIT 18.06 第14讲: 特征值与特征向量'},
+        {icon:'📐', text:'MIT 18.06 第15讲: 对角化与矩阵的幂'},
+        {icon:'✏️', text:'练习: 手算 3x3 矩阵的特征值和特征向量'}
+      ]},
+      '2026-07-01': {week:'Week 3 · 数学', phase:'math', tasks:[
+        {icon:'📐', text:'MIT 18.06 第16讲: 对称矩阵与正定矩阵'},
+        {icon:'📐', text:'MIT 18.06 第17讲: 相似矩阵与 Jordan 标准型'},
+        {icon:'📐', text:'MIT 18.06 第18讲: 奇异值分解 SVD (上)'},
+        {icon:'✏️', text:'练习: 判断矩阵是否正定，手算小矩阵 SVD'}
+      ]},
+      '2026-07-02': {week:'Week 3 · 数学', phase:'math', tasks:[
+        {icon:'📐', text:'MIT 18.06 第19讲: SVD (下) — 完整理解与几何意义'},
+        {icon:'📐', text:'MIT 18.06 第20讲: PCA 主成分分析 (从SVD到PCA)'},
+        {icon:'💻', text:'⭐ 用 NumPy 手写 SVD 分解 + PCA 降维'},
+        {icon:'💻', text:'用 PCA 对 MNIST 做降维 → 2D 可视化'}
+      ]},
+      '2026-07-03': {week:'Week 3 · 数学', phase:'math', tasks:[
+        {icon:'📝', text:'概率导论全书总复习，梳理知识框架'},
+        {icon:'💻', text:'Python 模拟: 大数定律、CLT、贝叶斯更新'},
+        {icon:'📝', text:'整理数学笔记: 线代 + 概率的 ML 衔接点'},
+        {icon:'🎯', text:'自我检测: 能否用白板讲清楚 SVD + MLE？'}
+      ]},
+
+      // Week 4: 经典ML (7/4-7/10)
+      '2026-07-04': {week:'Week 4 · 经典ML', phase:'ml', tasks:[
+        {icon:'🤖', text:'吴恩达 ML: 线性回归模型、代价函数 (MSE)'},
+        {icon:'📉', text:'吴恩达 ML: 梯度下降 (Batch/Stochastic/Mini-batch)'},
+        {icon:'🔧', text:'吴恩达 ML: 特征缩放 (标准化/归一化) 与学习率'},
+        {icon:'💻', text:'手写梯度下降 + sklearn LinearRegression 对比'}
+      ]},
+      '2026-07-05': {week:'Week 4 · 经典ML', phase:'ml', tasks:[
+        {icon:'🤖', text:'吴恩达 ML: 逻辑回归 (Logistic Regression)'},
+        {icon:'📊', text:'吴恩达 ML: 决策边界、Sigmoid 函数'},
+        {icon:'🔢', text:'吴恩达 ML: 多分类 (One-vs-All / Softmax)'},
+        {icon:'💻', text:'手写逻辑回归 + sklearn LogisticRegression 对比'}
+      ]},
+      '2026-07-06': {week:'Week 4 · 经典ML', phase:'ml', tasks:[
+        {icon:'🛡️', text:'吴恩达 ML: 过拟合与欠拟合、偏差-方差权衡'},
+        {icon:'📏', text:'吴恩达 ML: L1 正则化 (Lasso) 与 L2 正则化 (Ridge)'},
+        {icon:'✂️', text:'吴恩达 ML: 交叉验证 (K-Fold CV)'},
+        {icon:'💻', text:'对比 L1/L2 正则化对模型参数稀疏性的影响'}
+      ]},
+      '2026-07-07': {week:'Week 4 · 经典ML', phase:'ml', tasks:[
+        {icon:'🌳', text:'吴恩达 ML: 决策树 (Decision Tree) 原理'},
+        {icon:'🌲', text:'吴恩达 ML: 随机森林 (Random Forest) 与 Bagging'},
+        {icon:'🚀', text:'了解 XGBoost / LightGBM 的基本原理'},
+        {icon:'💻', text:'sklearn 实现决策树+随机森林，对比准确率'}
+      ]},
+      '2026-07-08': {week:'Week 4 · 经典ML', phase:'ml', tasks:[
+        {icon:'📐', text:'吴恩达 ML: SVM 支持向量机 (最大间隔/核技巧)'},
+        {icon:'🔮', text:'常用核函数: 线性核、多项式核、RBF 核'},
+        {icon:'📊', text:'理解软间隔 (Soft Margin) 与 C 参数'},
+        {icon:'💻', text:'sklearn SVM 在不同核函数下的决策边界对比'}
+      ]},
+      '2026-07-09': {week:'Week 4 · 经典ML', phase:'ml', tasks:[
+        {icon:'🔵', text:'吴恩达 ML: K-Means 聚类 (肘部法则选K)'},
+        {icon:'🟣', text:'吴恩达 ML: DBSCAN 密度聚类 (不需要预设K)'},
+        {icon:'📊', text:'ML 评估指标: 混淆矩阵、精确率/召回率/F1、ROC/AUC'},
+        {icon:'💻', text:'用手写数字数据集做聚类+分类，对比评估'}
+      ]},
+      '2026-07-10': {week:'Week 4 · 经典ML', phase:'ml', tasks:[
+        {icon:'🚢', text:'⭐ Kaggle Titanic: 完整 Pipeline 实战'},
+        {icon:'🔍', text:'数据清洗 → 特征工程 → 模型选择 → 调参'},
+        {icon:'📤', text:'提交预测结果，查看 Kaggle 排名'},
+        {icon:'📝', text:'写一篇 Titanic 实战笔记 (EDA + 建模 + 总结)'}
+      ]},
+
+      // Week 5: DL入门 + 摄影测量 (7/11-7/17)
+      '2026-07-11': {week:'Week 5 · 深度学习', phase:'ml', tasks:[
+        {icon:'🔥', text:'PyTorch 入门: Tensor 创建与操作 (类似NumPy)'},
+        {icon:'🔄', text:'PyTorch: 自动求导 (autograd), 计算图理解'},
+        {icon:'🧱', text:'PyTorch: nn.Module, nn.Linear, 激活函数'},
+        {icon:'💻', text:'用 PyTorch 实现线性回归 (对比手写版)'}
+      ]},
+      '2026-07-12': {week:'Week 5 · 深度学习', phase:'ml', tasks:[
+        {icon:'📦', text:'PyTorch: Dataset 与 DataLoader'},
+        {icon:'🔄', text:'PyTorch: 训练循环 (train/eval 模式)'},
+        {icon:'💾', text:'PyTorch: 模型保存与加载 (state_dict)'},
+        {icon:'💻', text:'构建完整的 MNIST 训练 Pipeline'}
+      ]},
+      '2026-07-13': {week:'Week 5 · 深度学习', phase:'ml', tasks:[
+        {icon:'🧠', text:'反向传播 (Backpropagation) — 手推链式法则'},
+        {icon:'📐', text:'计算图: 前向传播 → 损失 → 反向传播 → 梯度更新'},
+        {icon:'💻', text:'⭐ 从零手写 MLP (只用 NumPy) → PyTorch 验证'},
+        {icon:'📝', text:'画一张完整的 BP 计算图笔记'}
+      ]},
+      '2026-07-14': {week:'Week 5 · 深度学习', phase:'ml', tasks:[
+        {icon:'👁️', text:'CNN 基础: 卷积层 (kernel/stride/padding)'},
+        {icon:'🔽', text:'CNN 基础: 池化层 (MaxPool/AvgPool)'},
+        {icon:'📐', text:'计算感受野 (Receptive Field) 大小'},
+        {icon:'💻', text:'用 PyTorch 搭建一个简单 CNN 分类 CIFAR-10'}
+      ]},
+      '2026-07-15': {week:'Week 5 · 摄影测量', phase:'3d', tasks:[
+        {icon:'📷', text:'摄影测量基础: 像平面 → 像空间 → 物方坐标系'},
+        {icon:'📐', text:'内外方位元素 (Interior/Exterior Orientation)'},
+        {icon:'📏', text:'共线条件方程 — 摄影测量最核心的公式'},
+        {icon:'📖', text:'阅读张祖勋《数字摄影测量学》第1-2章'}
+      ]},
+      '2026-07-16': {week:'Week 5 · 摄影测量', phase:'3d', tasks:[
+        {icon:'👓', text:'立体像对 (Stereo Pair) 与视差'},
+        {icon:'📐', text:'核线几何 (Epipolar Geometry) 的基本概念'},
+        {icon:'🔺', text:'空中三角测量 (Aerial Triangulation) 概念'},
+        {icon:'📖', text:'阅读张祖勋《数字摄影测量学》第3-4章'}
+      ]},
+      '2026-07-17': {week:'Week 5 · 摄影测量', phase:'3d', tasks:[
+        {icon:'🚁', text:'倾斜摄影测量 — 无人机 3D 建模全流程'},
+        {icon:'🗺️', text:'了解 ContextCapture / Pix4D / Metashape'},
+        {icon:'📝', text:'整理: 摄影测量 vs 计算机视觉 的异同'},
+        {icon:'💡', text:'思考: 摄影测量知识如何与点云深度学习结合？'}
+      ]},
+
+      // Week 6: Open3D + PointNet (7/18-7/24)
+      '2026-07-18': {week:'Week 6 · 3D视觉', phase:'3d', tasks:[
+        {icon:'🔮', text:'Open3D: 点云数据结构 (PointCloud) 与读写'},
+        {icon:'👀', text:'Open3D: 点云可视化 (draw_geometries)'},
+        {icon:'📉', text:'Open3D: 体素下采样 (voxel_down_sample)'},
+        {icon:'💻', text:'加载一个 .ply/.pcd 点云文件，做可视化+下采样'}
+      ]},
+      '2026-07-19': {week:'Week 6 · 3D视觉', phase:'3d', tasks:[
+        {icon:'🧹', text:'Open3D: 统计滤波 (Statistical Outlier Removal)'},
+        {icon:'🧹', text:'Open3D: 半径滤波 (Radius Outlier Removal)'},
+        {icon:'📐', text:'Open3D: 法向量估计 (estimate_normals)'},
+        {icon:'💻', text:'对比滤波前后的点云效果并可视化'}
+      ]},
+      '2026-07-20': {week:'Week 6 · 3D视觉', phase:'3d', tasks:[
+        {icon:'🔄', text:'Open3D: ICP 点云配准 (Point-to-Point/Plane)'},
+        {icon:'✂️', text:'Open3D: RANSAC 平面分割 (segment_plane)'},
+        {icon:'💻', text:'⭐ 用 RANSAC 从建筑点云中提取墙面和屋顶面'}
+      ]},
+      '2026-07-21': {week:'Week 6 · 3D视觉', phase:'3d', tasks:[
+        {icon:'🌳', text:'空间索引: KD-Tree 最近邻搜索'},
+        {icon:'🌲', text:'空间索引: 八叉树 (Octree)'},
+        {icon:'🔺', text:'点云→网格: 泊松曲面重构 (Poisson Reconstruction)'},
+        {icon:'💻', text:'对一段建筑点云做泊松重构，导出 mesh'}
+      ]},
+      '2026-07-22': {week:'Week 6 · 3D视觉', phase:'3d', tasks:[
+        {icon:'📄', text:'⭐ 精读 PointNet (CVPR 2017) 论文全文'},
+        {icon:'🤔', text:'核心问题: 点云的三个特性 (无序/关联/旋转不变)'},
+        {icon:'🔧', text:'核心方案: 对称函数 (Max Pooling) + T-Net'},
+        {icon:'📝', text:'写论文笔记: 问题→方法→实验结果→局限性'}
+      ]},
+      '2026-07-23': {week:'Week 6 · 3D视觉', phase:'3d', tasks:[
+        {icon:'💻', text:'⭐ PointNet PyTorch 复现 (分类 head)'},
+        {icon:'💻', text:'实现 T-Net 空间变换网络'},
+        {icon:'💻', text:'在 ModelNet40 上训练 + 测试'},
+        {icon:'📊', text:'可视化 PointNet 的 critical points'}
+      ]},
+      '2026-07-24': {week:'Week 6 · 3D视觉', phase:'3d', tasks:[
+        {icon:'📄', text:'⭐ 精读 PointNet++ (NeurIPS 2017) 论文'},
+        {icon:'🔺', text:'Set Abstraction: Sampling + Grouping + PointNet'},
+        {icon:'📐', text:'MSG (Multi-Scale Grouping) vs MRG'},
+        {icon:'📝', text:'写论文笔记: 对比 PointNet vs PointNet++'}
+      ]},
+
+      // Week 7: PointNet++ + Building3D (7/25-7/31)
+      '2026-07-25': {week:'Week 7 · 3D视觉', phase:'3d', tasks:[
+        {icon:'💻', text:'⭐ PointNet++ PyTorch 复现 (语义分割 head)'},
+        {icon:'💻', text:'实现 Set Abstraction 模块 (FPS + Ball Query)'},
+        {icon:'💻', text:'实现 Feature Propagation (上采样) 模块'},
+        {icon:'🔧', text:'Debug: 验证各模块输出 shape 的正确性'}
+      ]},
+      '2026-07-26': {week:'Week 7 · 3D视觉', phase:'3d', tasks:[
+        {icon:'📦', text:'准备 S3DIS / ModelNet 数据集'},
+        {icon:'🚀', text:'在 S3DIS 上训练 PointNet++ 语义分割'},
+        {icon:'📊', text:'用 TensorBoard 可视化训练曲线'},
+        {icon:'🎨', text:'可视化预测结果 (不同颜色表示不同类别)'}
+      ]},
+      '2026-07-27': {week:'Week 7 · 深度学习', phase:'ml', tasks:[
+        {icon:'🏗️', text:'CNN 进阶: ResNet 残差连接 — 为什么能训更深？'},
+        {icon:'🔬', text:'UNet 架构: Encoder-Decoder + Skip Connection'},
+        {icon:'💻', text:'PyTorch 复现 UNet (语义分割)'},
+        {icon:'🖼️', text:'在 CamVid / 自选数据集上做语义分割实验'}
+      ]},
+      '2026-07-28': {week:'Week 7 · 深度学习', phase:'ml', tasks:[
+        {icon:'💻', text:'UNet 训练调参 (学习率/loss/数据增强)'},
+        {icon:'📊', text:'评估指标: IoU (Intersection over Union)、Dice'},
+        {icon:'🎨', text:'可视化分割结果 vs Ground Truth'},
+        {icon:'📝', text:'写 UNet 实验笔记 (代码 + 结果 + 分析)'}
+      ]},
+      '2026-07-29': {week:'Week 7 · 论文', phase:'paper', tasks:[
+        {icon:'📄', text:'⭐ 精读 Building3D (ICCV 2023) 论文全文'},
+        {icon:'📊', text:'理解数据集: 998km²/16城市/LoD2级别'},
+        {icon:'🏷️', text:'标注格式: 点云 (points) + 网格 (mesh) + 线框 (wireframe)'},
+        {icon:'📝', text:'记录: 数据处理流程、baseline方法、评估指标'}
+      ]},
+      '2026-07-30': {week:'Week 7 · 论文', phase:'paper', tasks:[
+        {icon:'📥', text:'下载 Building3D 数据集 (选一个小城市起步)'},
+        {icon:'🔍', text:'用 Open3D 加载 + 可视化 Building3D 点云'},
+        {icon:'🏷️', text:'理解标注数据: 不同建筑类型的标签分布'},
+        {icon:'💡', text:'思考: 城市规划知识如何辅助建筑分类？'}
+      ]},
+      '2026-07-31': {week:'Week 7 · 论文', phase:'paper', tasks:[
+        {icon:'🚀', text:'跑通 Building3D 官方 baseline 代码'},
+        {icon:'📊', text:'分析 baseline 结果: 哪些场景表现好/差？'},
+        {icon:'💡', text:'思考可能的改进方向 (数据/模型/后处理)'},
+        {icon:'📝', text:'写 Building3D 论文+代码 完整笔记'}
+      ]},
+
+      // Week 8: Transformer + 论文 + 3D重建 (8/1-8/7)
+      '2026-08-01': {week:'Week 8 · 深度学习', phase:'ml', tasks:[
+        {icon:'🔤', text:'Transformer 核心: Self-Attention (Q/K/V) 手推'},
+        {icon:'📐', text:'Multi-Head Attention: 为什么多头？'},
+        {icon:'📍', text:'Positional Encoding: 正弦/学习式/相对位置'},
+        {icon:'💻', text:'从零实现 Self-Attention + Multi-Head Attention'}
+      ]},
+      '2026-08-02': {week:'Week 8 · 深度学习', phase:'ml', tasks:[
+        {icon:'👁️', text:'ViT (Vision Transformer): 图像→Patch→Transformer'},
+        {icon:'🔮', text:'了解 Point Transformer: 3D版Transformer'},
+        {icon:'🤔', text:'对比 CNN vs Transformer 在点云上的优劣'},
+        {icon:'📝', text:'整理 Transformer 家族学习笔记'}
+      ]},
+      '2026-08-03': {week:'Week 8 · 论文', phase:'paper', tasks:[
+        {icon:'📄', text:'⭐ 精读 PBWR (CVPR 2024) 论文全文'},
+        {icon:'🏗️', text:'参数化建筑线框重建: 判别式→生成式的转变'},
+        {icon:'🔗', text:'理解线框 (Wireframe) 的参数化表示方法'},
+        {icon:'💡', text:'思考: 与 Grasshopper 参数化设计的共通之处'}
+      ]},
+      '2026-08-04': {week:'Week 8 · 论文', phase:'paper', tasks:[
+        {icon:'📄', text:'⭐ 精读 EdgeDiff (CVPR 2025) 论文'},
+        {icon:'🌊', text:'扩散模型 (Diffusion Model) 基本原理'},
+        {icon:'🔍', text:'为什么用边缘感知 (Edge-Aware)？'},
+        {icon:'📝', text:'对比 PBWR vs EdgeDiff: 方法演进与改进点'}
+      ]},
+      '2026-08-05': {week:'Week 8 · 3D重建', phase:'3d', tasks:[
+        {icon:'📷', text:'COLMAP 安装与实操: 准备一组建筑照片'},
+        {icon:'🔺', text:'COLMAP SFM: 照片→特征匹配→稀疏点云'},
+        {icon:'🔺', text:'COLMAP MVS: 稀疏→稠密点云'},
+        {icon:'💻', text:'导出稠密点云 → Open3D 可视化 + MeshLab 后处理'}
+      ]},
+      '2026-08-06': {week:'Week 8 · 3D重建', phase:'3d', tasks:[
+        {icon:'🌟', text:'了解 NeRF (Neural Radiance Fields) 原理'},
+        {icon:'💎', text:'了解 3D Gaussian Splatting — 新一代渲染方法'},
+        {icon:'🤔', text:'对比: 传统 SFM/MVS → NeRF → 3DGS 的演进'},
+        {icon:'📝', text:'写一篇 3D 重建技术综述笔记'}
+      ]},
+      '2026-08-07': {week:'Week 8 · Capstone', phase:'capstone', tasks:[
+        {icon:'🚀', text:'⭐ Capstone 启动: 建筑物屋顶平面分割与类型识别'},
+        {icon:'📋', text:'确定技术路线与数据来源 (Building3D子集)'},
+        {icon:'💻', text:'搭建项目 GitHub 仓库 + 项目骨架代码'},
+        {icon:'📝', text:'README 草案: 项目目标/方法/预期结果'}
+      ]},
+
+      // Week 9: Capstone + 收尾 (8/8-8/13)
+      '2026-08-08': {week:'Week 9 · Capstone', phase:'capstone', tasks:[
+        {icon:'🔧', text:'Capstone: 点云预处理模块'},
+        {icon:'📉', text:'实现: 体素下采样 + 统计滤波去噪'},
+        {icon:'📐', text:'实现: 法向量估计 (用于后续平面分割)'},
+        {icon:'💻', text:'代码提交 + 可视化预处理前后对比'}
+      ]},
+      '2026-08-09': {week:'Week 9 · Capstone', phase:'capstone', tasks:[
+        {icon:'✂️', text:'Capstone: RANSAC 迭代平面分割'},
+        {icon:'🔗', text:'基于法向+空间邻接关系聚类屋顶面片'},
+        {icon:'🎨', text:'可视化: 不同颜色标注不同屋顶面片'},
+        {icon:'💻', text:'代码提交 + 中间结果截图保存'}
+      ]},
+      '2026-08-10': {week:'Week 9 · Capstone', phase:'capstone', tasks:[
+        {icon:'🏷️', text:'Capstone: 屋顶类型分类'},
+        {icon:'🧠', text:'基于几何特征 (法向/面积/边界) 做分类'},
+        {icon:'🤖', text:'(可选) PointNet++ 做端到端分类'},
+        {icon:'📊', text:'统计分类准确率，分析错误案例'}
+      ]},
+      '2026-08-11': {week:'Week 9 · Capstone', phase:'capstone', tasks:[
+        {icon:'✏️', text:'Capstone: 屋顶轮廓线提取'},
+        {icon:'📐', text:'从分割平面提取 Boundary → 矢量线'},
+        {icon:'🎨', text:'最终可视化: 建筑模型 + 分割面 + 轮廓线'},
+        {icon:'📤', text:'保存结果: 点云标注/轮廓 shapefile/截图'}
+      ]},
+      '2026-08-12': {week:'Week 9 · 收尾', phase:'capstone', tasks:[
+        {icon:'📝', text:'GitHub 仓库完善: README/注释/效果图/安装说明'},
+        {icon:'✍️', text:'写一篇技术博客 (知乎/博客园/个人网站)'},
+        {icon:'🎬', text:'录制 3 分钟项目演示视频'},
+        {icon:'📚', text:'整理全部暑期学习笔记 (Markdown → 个人网站)'}
+      ]},
+      '2026-08-13': {week:'Week 9 · 收尾', phase:'capstone', tasks:[
+        {icon:'✉️', text:'⭐ 写联系王瑞胜老师的邮件'},
+        {icon:'📎', text:'邮件附件: 简历 + Capstone项目链接'},
+        {icon:'📋', text:'暑期总结: 完成了什么/学到了什么/下一步计划'},
+        {icon:'🎓', text:'开学准备: 读导师最新论文，准备面试问题'}
+      ]},
+    };
+
+    // ===== Calendar Logic =====
+    const CALENDAR_START = new Date(2026, 5, 13);  // June 13
+    const CALENDAR_END   = new Date(2026, 7, 13);  // Aug 13
+    const TODAY = new Date();
+    TODAY.setHours(0,0,0,0);
+
+    const PHASE_CLASS = {
+      'math':     'phase-math',
+      'python':   'phase-python',
+      'ml':       'phase-ml',
+      '3d':       'phase-3d',
+      'paper':    'phase-paper',
+      'capstone': 'phase-capstone',
+    };
+
+    let currentMonth = 5; // June = 5
+
+    function getDateKey(y, m, d) {
+      return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    }
+
+    function isInRange(y, m, d) {
+      const dt = new Date(y, m, d);
+      return dt >= CALENDAR_START && dt <= CALENDAR_END;
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      const label = document.getElementById('monthLabel');
+      const year = 2026;
+      const month = currentMonth;
+      const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+      label.textContent = `2026年${monthNames[month]}`;
+
+      // Day headers
+      const headers = ['日','一','二','三','四','五','六'];
+      let html = headers.map(h => `<div class="day-header">${h}</div>`).join('');
+
+      // First day of month
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // Empty cells before first day
+      for (let i = 0; i < firstDay; i++) {
+        html += '<div class="day-cell empty"></div>';
+      }
+
+      // Day cells
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateKey = getDateKey(year, month, d);
+        const inRange = isInRange(year, month, d);
+        const data = DAILY_TASKS[dateKey];
+        const isToday = dateKey === getDateKey(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+
+        if (!inRange) {
+          html += `<div class="day-cell empty"></div>`;
+          continue;
+        }
+
+        const phaseClass = data ? PHASE_CLASS[data.phase] || '' : '';
+        const todayClass = isToday ? ' today' : '';
+        const dot = data ? '<div class="dot"></div>' : '';
+
+        html += `
+          <div class="day-cell${todayClass} ${phaseClass}" onclick="openDay('${dateKey}')">
+            <span class="date-num">${d}</span>
+            ${dot}
+          </div>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function changeMonth(dir) {
+      currentMonth += dir;
+      if (currentMonth < 5) currentMonth = 7;
+      if (currentMonth > 7) currentMonth = 5;
+      renderCalendar();
+    }
+
+    function openDay(dateKey) {
+      const data = DAILY_TASKS[dateKey];
+      if (!data) return;
+
+      const [y, m, d] = dateKey.split('-');
+      const weekdays = ['日','一','二','三','四','五','六'];
+      const dt = new Date(+y, +m - 1, +d);
+      const wd = weekdays[dt.getDay()];
+
+      document.getElementById('modalTitle').textContent = `📅 ${m}月${d}日 星期${wd}`;
+      document.getElementById('modalDate').textContent = dateKey;
+      document.getElementById('modalWeek').textContent = data.week;
+
+      const taskList = document.getElementById('modalTasks');
+      taskList.innerHTML = data.tasks.map(t =>
+        `<li><span class="task-icon">${t.icon}</span><span>${t.text}</span></li>`
+      ).join('');
+
+      document.getElementById('modalOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== document.getElementById('modalOverlay')) return;
+      document.getElementById('modalOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.getElementById('modalOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Init
+    renderCalendar();
+  </script>
+</body>
+</html>
